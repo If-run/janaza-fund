@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin – Janaza Ambulance Fund</title>
+<meta name="theme-color" content="#0b4a32">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+Sinhala:wght@400;700&family=Noto+Sans+Tamil:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin">
+<div id="demoBanner" class="banner" hidden>Demo mode — changes are saved only in this browser. Add your Firebase config in js/config.js to go live. (Any email/password logs in.)</div>
+
+<!-- Loading -->
+<section id="vLoading" class="center-view"><p class="muted">Loading…</p></section>
+
+<!-- Login / signup -->
+<section id="vLogin" class="center-view" hidden>
+  <form id="loginForm" class="card auth">
+    <h1 id="authTitle">Admin login</h1>
+    <label>Email <input type="email" id="email" required autocomplete="username"></label>
+    <label>Password <input type="password" id="pw" required minlength="6" autocomplete="current-password"></label>
+    <button class="btn primary block" id="authBtn">Login</button>
+    <p class="err" id="authErr"></p>
+    <div class="links">
+      <button type="button" class="link" id="forgot">Forgot password?</button>
+      <button type="button" class="link" id="toggleMode">First time? Create account</button>
+    </div>
+    <p class="muted small" id="signupHelp" hidden>Use the email an existing admin added for you in the Admins tab.</p>
+    <a href="index.html" class="link">← Back to website</a>
+  </form>
+</section>
+
+<!-- No access -->
+<section id="vNoAccess" class="center-view" hidden>
+  <div class="card auth">
+    <h1>No access</h1>
+    <p>You are logged in as <b id="naEmail"></b>, but this email is not an admin. Ask an existing admin to add it in the Admins tab, then log in again.</p>
+    <button class="btn primary block" data-logout>Log out</button>
+  </div>
+</section>
+
+<!-- Dashboard -->
+<section id="vDash" hidden>
+  <header class="adminbar">
+    <div><b>Janaza Fund Admin</b><small id="who"></small></div>
+    <div class="row"><a href="index.html" class="btn ghost sm" target="_blank">View site</a><button class="btn ghost sm" data-logout>Log out</button></div>
+  </header>
+
+  <main class="wrap wide">
+    <div class="kpis">
+      <div class="card kpi"><span>Total collected</span><b id="kTotal">—</b></div>
+      <div class="card kpi"><span>Progress</span><b id="kPct">—</b><div class="bar thin"><div id="kBar"></div></div></div>
+      <div class="card kpi"><span>Donations</span><b id="kCount">—</b></div>
+      <div class="card kpi"><span>Target</span><b id="kTarget">—</b></div>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="add" class="on">Add</button>
+      <button data-tab="list">Donations</button>
+      <button data-tab="admins">Admins</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+
+    <!-- Add -->
+    <section class="card tab" data-panel="add">
+      <h2>Add donation</h2>
+      <form id="addForm" class="grid-form">
+        <label>Amount (Rs.) <input type="number" name="amount" min="1" step="1" required inputmode="numeric"></label>
+        <label>Date <input type="date" name="date" required></label>
+        <label>Donor name <input type="text" name="name" maxlength="80" placeholder="Leave empty = Anonymous"></label>
+        <label>Method
+          <select name="method"><option>Bank</option><option>Cash</option><option>Online</option><option>Other</option></select>
+        </label>
+        <p class="muted small full">The donor name is shown publicly on the website. Leave it empty if the donor wants to stay anonymous.</p>
+        <button class="btn primary full">Add donation</button>
+      </form>
+    </section>
+
+    <!-- List -->
+    <section class="card tab" data-panel="list" hidden>
+      <div class="list-head">
+        <h2>All donations</h2>
+        <div class="row">
+          <input type="search" id="search" placeholder="Search name / amount / date">
+          <button class="btn ghost sm" id="csvBtn">Download CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Date</th><th>Name</th><th>Method</th><th class="r">Amount</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="muted small" id="listInfo"></p>
+    </section>
+
+    <!-- Admins -->
+    <section class="card tab" data-panel="admins" hidden>
+      <h2>Admins</h2>
+      <ul class="admins" id="adminList"></ul>
+      <h3>Add admin</h3>
+      <form id="adminForm" class="grid-form">
+        <label>Email <input type="email" name="email" required></label>
+        <label>Name <input type="text" name="name" maxlength="60"></label>
+        <p class="muted small full">After adding, the new admin opens this page, clicks <b>“First time? Create account”</b> and creates a password with the same email.</p>
+        <button class="btn primary full">Add admin</button>
+      </form>
+    </section>
+
+    <!-- Settings -->
+    <section class="card tab" data-panel="settings" hidden>
+      <h2>Settings</h2>
+      <form id="targetForm" class="grid-form">
+        <label class="full">Target amount (Rs.) <input type="number" name="target" min="1" step="1" required></label>
+        <button class="btn primary full">Save target</button>
+      </form>
+      <h3>Tools</h3>
+      <p class="muted small">If the public total ever looks wrong, re-count it from all donation records.</p>
+      <button class="btn ghost" id="recountBtn">Re-count total</button>
+    </section>
+  </main>
+</section>
+
+<!-- Edit dialog -->
+<dialog id="editDlg">
+  <form id="editForm" class="grid-form" method="dialog">
+    <h2 class="full">Edit donation</h2>
+    <label>Amount (Rs.) <input type="number" name="amount" min="1" step="1" required></label>
+    <label>Date <input type="date" name="date" required></label>
+    <label>Donor name <input type="text" name="name" maxlength="80"></label>
+    <label>Method
+      <select name="method"><option>Bank</option><option>Cash</option><option>Online</option><option>Other</option></select>
+    </label>
+    <div class="row full">
+      <button type="button" class="btn ghost" id="editCancel">Cancel</button>
+      <button type="submit" class="btn primary" value="save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
